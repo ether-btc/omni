@@ -1,0 +1,46 @@
+version: "1"
+language: rust
+package:
+  name: omni
+  version: "0.5.7"
+  description: Semantic Signal Engine that cuts AI token consumption by up to 90%
+dependencies:
+  anyhow: "1.0"
+  serde: { version: "1", features: ["derive"] }
+  serde_json: { version: "1", features: ["preserve_order"] }
+  clap: { version: "4", features: ["derive", "env"] }
+  rmcp: { version: "0.1", features: ["server", "transport-io"] }
+  tokio: { version: "1", features: ["rt-multi-thread", "macros", "sync"] }
+  rusqlite: { version: "0.31", features: ["bundled"] }
+  regex: "1"
+  lazy_static: "1.4"
+  sha2: "0.10"
+  hex: "0.4"
+  chrono: "0.4"
+  dirs: "5"
+  glob: "0.3"
+  walkdir: "2"
+  colored: "2"
+  indicatif: "0.17"
+  toml: "0.8"
+  is-terminal: "0.4"
+  tempfile: "3"
+  ureq: { version: "2", features: ["json"] }
+  rust-embed: "8"
+  strsim: "0.11"
+dev_dependencies:
+  insta: "1"
+  tempfile: "3"
+  criterion: { version: "0.5", features: ["html_reports"] }
+build:
+  profile: release
+  flags:
+    opt-level: 3
+    lto: true
+    codegen-units: 1
+    panic: abort
+    strip: true
+targets:
+  - name: omni
+    path: src/main.rs
+    lib_path: src/lib.rs

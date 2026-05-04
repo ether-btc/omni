@@ -1,0 +1,89 @@
+name: Skill CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    paths:
+      - SKILL.md
+      - deps.yaml
+
+permissions:
+  contents: read
+
+jobs:
+  skill-validation:
+    name: Validate Skill Metadata
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Check SKILL.md exists
+        run: |
+          if [ ! -f SKILL.md ]; then
+            echo "Error: SKILL.md not found"
+            exit 1
+          fi
+          echo "SKILL.md found"
+
+      - name: Validate SKILL.md frontmatter
+        run: |
+          # Check for required frontmatter fields
+          if ! grep -q "^name:" SKILL.md; then
+            echo "Error: SKILL.md missing 'name' field"
+            exit 1
+          fi
+          if ! grep -q "^description:" SKILL.md; then
+            echo "Error: SKILL.md missing 'description' field"
+            exit 1
+          fi
+          if ! grep -q "^version:" SKILL.md; then
+            echo "Error: SKILL.md missing 'version' field"
+            exit 1
+          fi
+          if ! grep -q "^tags:" SKILL.md; then
+            echo "Error: SKILL.md missing 'tags' field"
+            exit 1
+          fi
+          if ! grep -q "^related_skills:" SKILL.md; then
+            echo "Error: SKILL.md missing 'related_skills' field"
+            exit 1
+          fi
+          echo "SKILL.md frontmatter validation passed"
+
+      - name: Check deps.yaml exists
+        run: |
+          if [ ! -f deps.yaml ]; then
+            echo "Error: deps.yaml not found"
+            exit 1
+          fi
+          echo "deps.yaml found"
+
+      - name: Validate deps.yaml syntax
+        run: |
+          # Basic YAML syntax check (just look for required top-level keys)
+          if ! grep -q "^version:" deps.yaml; then
+            echo "Error: deps.yaml missing 'version' field"
+            exit 1
+          fi
+          if ! grep -q "^language:" deps.yaml; then
+            echo "Error: deps.yaml missing 'language' field"
+            exit 1
+          fi
+          echo "deps.yaml validation passed"
+
+  build-check:
+    name: Build Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Check project compiles
+        run: cargo check --all-targets
+
+      - name: Run tests
+        run: cargo test --all
